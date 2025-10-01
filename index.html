@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buddy Bot - AI Anti-Bullying Chatbot</title>
+<style>
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #e0f7fa;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+.chat-container {
+    width: 100%;
+    max-width: 420px;
+    background: #ffffff;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.header {
+    background: #00796b;
+    color: white;
+    padding: 15px;
+    font-size: 1.3em;
+    text-align: center;
+}
+.chat-box {
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: #f0f4f5;
+}
+.bot-message, .user-message {
+    max-width: 80%;
+    padding: 10px 15px;
+    border-radius: 20px;
+    word-wrap: break-word;
+    font-size: 0.95em;
+}
+.bot-message {
+    background: #b2dfdb;
+    align-self: flex-start;
+}
+.user-message {
+    background: #c8e6c9;
+    align-self: flex-end;
+    text-align: right;
+}
+.input-container {
+    display: flex;
+    border-top: 1px solid #ccc;
+}
+input[type=text] {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    outline: none;
+    font-size: 1em;
+}
+button {
+    padding: 10px 15px;
+    background: #00796b;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+}
+button:hover {
+    background: #004d40;
+}
+.quick-btns {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+.quick-btns button {
+    flex: 1;
+    font-size: 0.85em;
+    background: #4db6ac;
+}
+.quick-btns button:hover {
+    background: #00796b;
+}
+a.resource-link {
+    color: #00796b;
+    text-decoration: underline;
+    font-size: 0.9em;
+}
+</style>
+</head>
+<body>
+<div class="chat-container">
+    <div class="header">Buddy Bot 🤖 - AI Anti-Bullying Chat</div>
+    <div class="chat-box" id="chat-box">
+        <div class="bot-message">Hello! I’m Buddy Bot. How are you feeling today?</div>
+        <div class="quick-btns">
+            <button onclick="sendQuick('I am bullied')">I am bullied</button>
+            <button onclick="sendQuick('I feel sad')">I feel sad</button>
+            <button onclick="sendQuick('I need help')">I need help</button>
+        </div>
+    </div>
+    <div class="input-container">
+        <input type="text" id="user-input" placeholder="Type your message here..." />
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script>
+const chatBox = document.getElementById('chat-box');
+const userInput = document.getElementById('user-input');
+
+// Conversation state
+let conversationState = {
+    feeling: '',
+    bullied: false,
+    helpRequested: false
+};
+
+function sendQuick(text){
+    userInput.value = text;
+    sendMessage();
+}
+
+function sendMessage() {
+    const message = userInput.value.trim();
+    if(!message) return;
+
+    addUserMessage(message);
+    userInput.value = '';
+
+    setTimeout(() => {
+        const botResponse = getBotResponse(message.toLowerCase());
+        addBotMessage(botResponse);
+    }, 500);
+}
+
+function addUserMessage(msg){
+    const userMsg = document.createElement('div');
+    userMsg.classList.add('user-message');
+    userMsg.textContent = msg;
+    chatBox.appendChild(userMsg);
+    scrollToBottom();
+}
+
+function addBotMessage(msg){
+    const botMsg = document.createElement('div');
+    botMsg.classList.add('bot-message');
+    botMsg.innerHTML = msg;
+    chatBox.appendChild(botMsg);
+    scrollToBottom();
+}
+
+function scrollToBottom(){
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+// AI-style response function
+function getBotResponse(msg){
+    if(msg.includes("bully") || msg.includes("bullied") || msg.includes("teased")){
+        conversationState.bullied = true;
+        return `I'm really sorry you're going through this. Can you tell me if this happens at school or online? <br>
+        <button class="quick-btns-btn" onclick="sendQuick('School')">School</button>
+        <button class="quick-btns-btn" onclick="sendQuick('Online')">Online</button>`;
+    } 
+    else if(msg.includes("sad") || msg.includes("upset") || msg.includes("depressed")){
+        conversationState.feeling = 'sad';
+        return "It’s okay to feel sad. 💛 Would you like me to give some tips to feel better or resources to talk to someone?";
+    } 
+    else if(msg.includes("help") || msg.includes("advice") || msg.includes("support")){
+        conversationState.helpRequested = true;
+        return `I’m here for you! You can check these trusted resources: <br>
+        - <a class='resource-link' href='https://www.stopbullying.gov/' target='_blank'>Stop Bullying</a><br>
+        - <a class='resource-link' href='https://kidshelpline.com/' target='_blank'>Kids Helpline</a><br>
+        - <a class='resource-link' href='https://www.childhelplineinternational.org/' target='_blank'>Child Helpline International</a>`;
+    } 
+    else if(msg.includes("school") && conversationState.bullied){
+        return "I'm sorry this happens at school. Remember, you can always talk to a teacher or counselor. 💙 Would you like some tips to stay safe?";
+    } 
+    else if(msg.includes("online") && conversationState.bullied){
+        return "Online bullying is tough. Don’t respond to negative messages and save evidence. 💙 You can also block the bully.";
+    }
+    else if(msg.includes("thank") || msg.includes("thanks")){
+        return "You're welcome! I'm always here to help. 😊";
+    } 
+    else {
+        return "I understand. Can you tell me more about what’s happening? 💬";
+    }
+}
+</script>
+</body>
+</html>
